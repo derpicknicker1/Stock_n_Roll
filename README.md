@@ -88,3 +88,7 @@ MCP_URL=http://localhost:8181/mcp python mcp-server/tests/e2e_szenarien.py
 ```
 
 Getestet mit InvenTree 1.7.5.
+
+## Lizenz
+
+[MIT](LICENSE). InvenTree selbst steht ebenfalls unter MIT.
