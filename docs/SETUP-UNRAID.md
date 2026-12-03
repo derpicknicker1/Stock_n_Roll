@@ -102,7 +102,8 @@ Speichern mit `Strg+O`, `Enter`, `Strg+X`.
 ## 5. Starten
 
 ```bash
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
 Der erste Start dauert ca. 5 Minuten: Die Datenbank wird eingerichtet und die
@@ -133,7 +134,7 @@ docker exec stocknroll-mcp python -m stocknroll_mcp.seed
 Das legt Kategorien (Schrauben, Muttern, Magnete, Widerstände, Kondensatoren,
 ICs …), passende Attribute mit Einheiten und Lagerort-Typen (Raum, Regal, Box,
 Fach …) an. Kann jederzeit erneut ausgeführt werden, z. B. nach Erweiterung von
-`mcp-server/seed/grundgeruest.yaml` (dann vorher `docker compose up -d --build stocknroll-mcp`).
+`mcp-server/seed/grundgeruest.yaml` (die Datei wird direkt aus dem Repo-Ordner gelesen).
 
 ## 7. Claude verbinden
 
@@ -195,7 +196,7 @@ docker exec stocknroll-server invoke backup
 cd /mnt/cache/appdata/stock_n_roll
 git pull
 docker compose pull
-docker compose up -d --build
+docker compose up -d
 ```
 
 ## Fehlersuche

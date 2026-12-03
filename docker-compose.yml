@@ -111,8 +111,8 @@ services:
 
   # ---------------------------------------------------------------- Claude-Anbindung
   stocknroll-mcp:
-    # Fertiges Image aus GitHub (siehe .github/workflows) oder lokal bauen:
-    # MCP_IMAGE leer lassen + `docker compose build stocknroll-mcp`
+    # Standard: fertiges Image aus GitHub (MCP_IMAGE in .env, Update per `docker compose pull`).
+    # Selbst bauen: MCP_IMAGE leer lassen und `docker compose up -d --build`.
     image: ${MCP_IMAGE:-stocknroll-mcp:local}
     build: ./mcp-server
     container_name: stocknroll-mcp
@@ -134,6 +134,8 @@ services:
       TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${INVENTREE_DATA_DIR}/mcp:/state
+      # Grundgerüst aus dem Repo (eigene Änderungen wirken ohne Neubau)
+      - ./mcp-server/seed:/app/seed:ro
     ports:
       - ${MCP_HTTP_PORT:-8181}:8000
     restart: unless-stopped

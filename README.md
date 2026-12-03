@@ -79,8 +79,8 @@ Attributfilter verstehen Einheiten: `Länge >= 1.5cm` findet auch `20 mm`,
 ## Entwicklung / Test
 
 ```bash
-cp .env.example .env   # Werte für lokalen Test setzen, MCP_AUTH_MODE=none
-docker compose up -d
+cp .env.example .env   # Werte für lokalen Test setzen, MCP_AUTH_MODE=none, MCP_IMAGE= (leer)
+docker compose up -d --build
 docker exec -it stocknroll-mcp python -m stocknroll_mcp.token   # Token -> .env
 docker compose up -d stocknroll-mcp
 docker exec stocknroll-mcp python -m stocknroll_mcp.seed

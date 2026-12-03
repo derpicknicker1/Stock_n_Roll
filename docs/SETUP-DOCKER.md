@@ -158,16 +158,17 @@ GITHUB_ALLOWED_USERS=<dein GitHub-Benutzername>
 ## 5. Starten
 
 ```bash
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 docker compose ps
 ```
 
 Der erste Start dauert ca. 5 Minuten (Datenbank, Dateien der Weboberfläche).
 Alle Container sollten `running`/`healthy` sein.
 
-Statt den MCP-Server selbst zu bauen, kann das fertige Image verwendet werden:
-`MCP_IMAGE=ghcr.io/derpicknicker1/stocknroll-mcp:latest` in `.env`, dann
-`docker compose pull && docker compose up -d`.
+Der MCP-Server kommt als fertiges Image von GitHub (amd64 und arm64). Wer ihn
+selbst bauen will: in `.env` `MCP_IMAGE=` leer lassen und
+`docker compose up -d --build` verwenden.
 
 ## 6. Token, Grundgerüst, Claude, App
 
@@ -199,7 +200,7 @@ docker compose stop && tar czf ~/stocknroll-$(date +%F).tgz data .env && docker 
 cd /opt/stock_n_roll
 git pull
 docker compose pull
-docker compose up -d --build
+docker compose up -d
 ```
 
 ## Fehlersuche
