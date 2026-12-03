@@ -1,4 +1,4 @@
-# Grundgerüst für das Stock'n'Roll.
+# Grundgerüst für Stock'n'Roll.
 # Wird von `python -m stocknroll_mcp.seed` eingespielt. Mehrfaches Ausführen ist
 # unschädlich: Vorhandenes wird erkannt und nur Fehlendes ergänzt.
 #
@@ -7,6 +7,8 @@
 # Einheiten nutzen die InvenTree-Schreibweise (pint): mm, ohm, F, V, A, W, H, Hz, g
 
 einstellungen:
+  INVENTREE_INSTANCE: "Stock'n'Roll"     # Name in Titelleiste und Dashboard
+  INVENTREE_INSTANCE_TITLE: true
   INVENTREE_DEFAULT_CURRENCY: EUR
   PART_COMPONENT: true
   PART_PURCHASEABLE: true

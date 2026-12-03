@@ -50,6 +50,8 @@ services:
       stocknroll-cache:
         condition: service_healthy
     env_file: inventree/inventree.env
+    # sammelt bei neuer InvenTree-Version die statischen Dateien ein, startet dann gunicorn
+    command: ['sh', '/stocknroll/start-server.sh']
     environment: &inventree-env
       INVENTREE_SITE_URL: ${INVENTREE_SITE_URL:?INVENTREE_SITE_URL fehlt in .env}
       INVENTREE_SERVER: http://stocknroll-server:8000
@@ -60,14 +62,19 @@ services:
       INVENTREE_ADMIN_PASSWORD: ${INVENTREE_ADMIN_PASSWORD:?INVENTREE_ADMIN_PASSWORD fehlt in .env}
       INVENTREE_ADMIN_EMAIL: ${INVENTREE_ADMIN_EMAIL:-admin@example.com}
       INVENTREE_TIMEZONE: ${TZ:-Europe/Berlin}
+      # Stock'n'Roll-Branding (Dateien aus branding/inventree/)
+      INVENTREE_CUSTOM_LOGO: branding/logo.png
+      INVENTREE_CUSTOM_SPLASH: branding/splash.jpg
     volumes:
       - ${INVENTREE_DATA_DIR}/data:/home/inventree/data
+      - ./branding/inventree:/home/inventree/data/static/branding:ro
+      - ./inventree/start-server.sh:/stocknroll/start-server.sh:ro
     healthcheck:
       test: ['CMD-SHELL', 'invoke server-health --address "http://localhost:8000"']
       interval: 20s
       timeout: 5s
       retries: 15
-      start_period: 120s
+      start_period: 300s
     restart: unless-stopped
 
   stocknroll-worker:
@@ -97,6 +104,7 @@ services:
       - ./inventree/Caddyfile:/etc/caddy/Caddyfile:ro
       - ${INVENTREE_DATA_DIR}/data/static:/var/www/static:ro
       - ${INVENTREE_DATA_DIR}/data/media:/var/www/media:ro
+      - ./branding/inventree:/var/www/branding:ro
     restart: unless-stopped
 
   # ---------------------------------------------------------------- Claude-Anbindung

@@ -10,6 +10,20 @@
 		max_size 100MB
 	}
 
+	# Stock'n'Roll-Branding: Logo, Startbild und eigene Favicons
+	handle_path /static/branding/* {
+		root * /var/www/branding
+		file_server
+	}
+	handle_path /static/img/favicon/* {
+		root * /var/www/branding/favicon
+		file_server
+	}
+	handle /favicon.ico {
+		root * /var/www/branding/favicon
+		file_server
+	}
+
 	handle_path /static/* {
 		root * /var/www/static
 		file_server

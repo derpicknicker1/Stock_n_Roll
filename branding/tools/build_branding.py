@@ -159,3 +159,83 @@ for s in (32, 64, 256):
     m = fit(color, s)
     sq.alpha_composite(m, ((s - m.width) // 2, (s - m.height) // 2))
     save(sq, f"favicon-transparent-{s}.png")
+
+
+# ------------------------------------------------------------------ InvenTree
+# Dateien für die InvenTree-Weboberfläche (eingebunden über docker-compose):
+#   inventree/logo.png      -> Logo in der Navigation (INVENTREE_CUSTOM_LOGO)
+#   inventree/splash.jpg    -> Hintergrund der Anmeldeseite (INVENTREE_CUSTOM_SPLASH)
+#   inventree/favicon/*     -> ersetzt /static/img/favicon/* (über Caddy)
+import json  # noqa: E402
+
+from PIL import ImageFilter  # noqa: E402
+
+INV = ROOT / "inventree"
+FAV = INV / "favicon"
+FAV.mkdir(parents=True, exist_ok=True)
+
+
+def square(mark: Image.Image, size: int, scale: float = 0.94) -> Image.Image:
+    sq = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    m = fit(mark, round(size * scale))
+    sq.alpha_composite(m, ((size - m.width) // 2, (size - m.height) // 2))
+    return sq
+
+
+square(color, 512).save(INV / "logo.png", optimize=True)
+print("  inventree/logo.png")
+
+# Anmeldeseite: dunkler Grund, Cyan-Schimmer, Schriftzug oben mittig (bleibt
+# auch auf Handys sichtbar, weil InvenTree das Bild formatfüllend beschneidet)
+SW, SH = 2560, 1440
+splash = Image.new("RGB", (SW, SH), BG)
+glow = Image.new("L", (SW, SH), 0)
+gd = ImageDraw.Draw(glow)
+for cx, cy, r, v in [(SW * 0.5, SH * 0.55, 900, 70), (SW * 0.12, SH * 0.95, 700, 45), (SW * 0.9, SH * 0.1, 600, 40)]:
+    gd.ellipse([cx - r, cy - r, cx + r, cy + r], fill=v)
+glow = glow.filter(ImageFilter.GaussianBlur(260))
+splash = Image.composite(Image.new("RGB", (SW, SH), (14, 92, 112)), splash, glow)
+wm = variants["logo-dunkler-hintergrund"]
+wm = resize(wm, (620, round(wm.height * 620 / wm.width)))
+splash_rgba = splash.convert("RGBA")
+splash_rgba.alpha_composite(wm, ((SW - wm.width) // 2, int(SH * 0.07)))
+# großes, sehr dezentes Bildzeichen rechts unten
+big = fit(color, 1100)
+faint = big.copy()
+faint.putalpha(big.getchannel("A").point(lambda v: v * 0.10))
+splash_rgba.alpha_composite(faint, (SW - big.width + 120, SH - big.height + 160))
+splash_rgba.convert("RGB").save(INV / "splash.jpg", quality=88, optimize=True, progressive=True)
+print("  inventree/splash.jpg")
+
+# Favicon-Satz mit den Dateinamen, die InvenTree erwartet
+fav_sizes = {
+    "favicon-{s}x{s}.png": (16, 32, 96),
+    "android-icon-{s}x{s}.png": (36, 48, 72, 96, 144, 192),
+    "apple-icon-{s}x{s}.png": (57, 60, 72, 76, 114, 120, 144, 152, 180),
+    "ms-icon-{s}x{s}.png": (70, 144, 150, 310),
+}
+for pattern, sizes in fav_sizes.items():
+    for s in sizes:
+        if pattern.startswith("apple") or pattern.startswith("ms"):
+            im = app_icon(s, radius=0)                 # System rundet selbst ab
+        else:
+            im = app_icon(s, scale=0.86 if s <= 48 else 0.80, radius=0.2)
+        im.save(FAV / pattern.format(s=s), optimize=True)
+for name in ("apple-icon.png", "apple-icon-precomposed.png"):
+    app_icon(192, radius=0).save(FAV / name, optimize=True)
+app_icon(256, scale=0.86, radius=0.2).save(FAV / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+(FAV / "manifest.json").write_text(json.dumps({
+    "name": "Stock'n'Roll",
+    "short_name": "Stock'n'Roll",
+    "theme_color": "#11181E",
+    "background_color": "#11181E",
+    "icons": [{"src": f"/static/img/favicon/android-icon-{s}x{s}.png", "sizes": f"{s}x{s}", "type": "image/png"}
+              for s in (36, 48, 72, 96, 144, 192)],
+}, indent=1), encoding="utf-8")
+(FAV / "browserconfig.xml").write_text(
+    '<?xml version="1.0" encoding="utf-8"?>\n<browserconfig><msapplication><tile>'
+    '<square70x70logo src="/static/img/favicon/ms-icon-70x70.png"/>'
+    '<square150x150logo src="/static/img/favicon/ms-icon-150x150.png"/>'
+    '<square310x310logo src="/static/img/favicon/ms-icon-310x310.png"/>'
+    '<TileColor>#11181E</TileColor></tile></msapplication></browserconfig>\n', encoding="utf-8")
+print(f"  inventree/favicon/ ({len(list(FAV.iterdir()))} Dateien)")

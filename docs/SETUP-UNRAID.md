@@ -105,7 +105,9 @@ Speichern mit `Strg+O`, `Enter`, `Strg+X`.
 docker compose up -d --build
 ```
 
-Der erste Start dauert 2–5 Minuten (Datenbank wird eingerichtet). Status:
+Der erste Start dauert ca. 5 Minuten: Die Datenbank wird eingerichtet und die
+Dateien der Weboberfläche werden eingesammelt (das passiert automatisch auch
+nach jedem InvenTree-Update einmal). Status:
 
 ```bash
 docker compose ps
@@ -154,6 +156,17 @@ man Dateien auswählen oder hineinziehen. Der Link nutzt `MCP_PUBLIC_URL` und is
 2. Server: `https://stocknroll.example.de`, mit deinem Benutzer anmelden.
 3. Damit: Lagerort-QR-Codes scannen (zeigt Inhalt), Bestand buchen, Fotos von
    Teilen aufnehmen.
+
+Die Weboberfläche ist für Rechner/Tablet gedacht; auf dem Handy zeigt sie nur
+einen Hinweis auf die App.
+
+## Branding
+
+Logo (Navigation), Startbild der Anmeldeseite, Favicons und der Name
+„Stock'n'Roll“ sind bereits eingebunden (Dateien in `branding/inventree/`,
+erzeugt von `branding/tools/build_branding.py`). Die Akzentfarbe der
+Oberfläche ist eine persönliche Einstellung: oben rechts Benutzername →
+**Einstellungen → Darstellung → Primärfarbe** → *Cyan*.
 
 ## 9. QR-Etiketten für Boxen
 

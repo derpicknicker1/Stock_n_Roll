@@ -28,3 +28,18 @@ Neu erzeugen, z. B. nach Austausch der Originale in `quelle/`:
 pip install pillow
 python branding/tools/build_branding.py
 ```
+
+## In InvenTree
+
+`build_branding.py` erzeugt zusätzlich `inventree/`:
+
+| Datei | Wirkung |
+|---|---|
+| `inventree/logo.png` | Logo oben links in der Navigation (`INVENTREE_CUSTOM_LOGO`) |
+| `inventree/splash.jpg` | Hintergrund der Anmeldeseite (`INVENTREE_CUSTOM_SPLASH`) |
+| `inventree/favicon/*` | ersetzt InvenTrees Favicons/Homescreen-Icons (über Caddy) |
+
+Eingebunden in `docker-compose.yml` (Server + Caddy) und `inventree/Caddyfile`.
+Der Instanzname „Stock'n'Roll“ wird vom Grundgerüst (`seed`) gesetzt.
+Nach Änderungen: `python branding/tools/build_branding.py`, dann
+`docker compose restart stocknroll-server stocknroll-proxy`.
