@@ -239,3 +239,13 @@ app_icon(256, scale=0.86, radius=0.2).save(FAV / "favicon.ico", sizes=[(16, 16),
     '<square310x310logo src="/static/img/favicon/ms-icon-310x310.png"/>'
     '<TileColor>#11181E</TileColor></tile></msapplication></browserconfig>\n', encoding="utf-8")
 print(f"  inventree/favicon/ ({len(list(FAV.iterdir()))} Dateien)")
+
+
+# ------------------------------------------------------------------ Foto-Upload-Seite (MCP-Server)
+ASSETS = ROOT.parent / "mcp-server" / "stocknroll_mcp" / "assets"
+ASSETS.mkdir(parents=True, exist_ok=True)
+wm = variants["logo-dunkler-hintergrund"]
+resize(wm, (720, round(wm.height * 720 / wm.width))).save(ASSETS / "logo.png", optimize=True)
+app_icon(256, scale=0.86, radius=0.2).save(ASSETS / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+app_icon(180, radius=0).save(ASSETS / "apple-touch-icon.png", optimize=True)
+print(f"  mcp-server/stocknroll_mcp/assets/ ({len(list(ASSETS.iterdir()))} Dateien)")

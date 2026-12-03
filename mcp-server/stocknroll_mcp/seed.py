@@ -33,6 +33,13 @@ async def seed(path: Path) -> None:
         except Exception as e:  # nicht kritisch
             print(f"  ! Einstellung {key} nicht gesetzt: {e}")
 
+    if cfg.get("darstellung"):
+        try:
+            await api.patch("/api/user/profile/", {"theme": cfg["darstellung"]})
+            print(f"  Darstellung: Akzentfarbe {cfg['darstellung'].get('primaryColor')}")
+        except Exception as e:  # nicht kritisch
+            print(f"  ! Darstellung nicht gesetzt: {e}")
+
     n_new = 0
     for a in cfg.get("attribute") or []:
         _, new = await inv.ensure_template(

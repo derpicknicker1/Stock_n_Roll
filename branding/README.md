@@ -40,6 +40,14 @@ python branding/tools/build_branding.py
 | `inventree/favicon/*` | ersetzt InvenTrees Favicons/Homescreen-Icons (über Caddy) |
 
 Eingebunden in `docker-compose.yml` (Server + Caddy) und `inventree/Caddyfile`.
+`inventree/templates/favicon.html` verweist auf die Icons und stellt den Dark Mode
+als Standard ein.
+
+## Foto-Upload-Seite
+
+`build_branding.py` legt außerdem `mcp-server/stocknroll_mcp/assets/` an
+(`logo.png`, `favicon.ico`, `apple-touch-icon.png`). Der MCP-Server liefert diese
+Dateien unter `/assets/…` für die Upload-Seite aus.
 Der Instanzname „Stock'n'Roll“ wird vom Grundgerüst (`seed`) gesetzt.
 Nach Änderungen: `python branding/tools/build_branding.py`, dann
 `docker compose restart stocknroll-server stocknroll-proxy`.

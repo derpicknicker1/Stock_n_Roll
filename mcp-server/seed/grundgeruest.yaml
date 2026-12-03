@@ -13,6 +13,15 @@ einstellungen:
   PART_COMPONENT: true
   PART_PURCHASEABLE: true
 
+# Darstellung für den Benutzer des API-Tokens (Akzentfarbe passend zum Logo).
+# Dark Mode als Standard kommt über inventree/templates/favicon.html.
+darstellung:
+  primaryColor: cyan
+  whiteColor: "#fff"
+  blackColor: "#000"
+  radius: sm
+  loader: oval
+
 attribute:
   # Mechanik
   - {name: Gewinde, description: "z. B. M3, M5, 1/4\""}

@@ -20,7 +20,7 @@ import time
 from pathlib import Path
 
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse, Response
 
 from .inventree import InvenTreeError
 from .service import Inventar
@@ -114,27 +114,51 @@ async def create_link(inv: Inventar, part: str | int) -> dict:
 
 
 # ------------------------------------------------------------------ HTTP-Routen
-PAGE = """<!doctype html>
+HEAD = """<!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Foto – {name}</title>
+<meta name="theme-color" content="#11181E">
+<link rel="icon" href="/assets/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<title>{title} · Stock'n'Roll</title>
 <style>
- body{{font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;background:#f6f6f4;color:#222}}
- h1{{font-size:1.15rem;margin:.2rem 0 1rem}} .sub{{color:#666;font-size:.9rem}}
+ :root{{--bg:#11181E;--card:#18222A;--line:#2A3842;--text:#E8EEF2;--muted:#93A3B0;--cyan:#1FD5F2;--cyan-d:#0FA9C2}}
+ *{{box-sizing:border-box}}
+ body{{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:var(--text);
+   background:radial-gradient(1200px 600px at 50% -10%,#0E4F5F 0%,transparent 60%),var(--bg)}}
+ main{{max-width:560px;margin:0 auto;padding:22px 16px 40px}}
+ .logo{{display:block;width:min(300px,78%);height:auto;margin:6px auto 22px}}
+ .card{{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;
+   box-shadow:0 10px 40px rgba(0,0,0,.35)}}
+ .sub{{color:var(--cyan);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600}}
+ h1{{font-size:1.2rem;margin:.35rem 0 1rem;line-height:1.3}}
  .btns{{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}}
- label.btn,button{{flex:1;min-width:140px;text-align:center;padding:14px;border-radius:10px;border:0;
-   background:#1f6feb;color:#fff;font-size:1rem;cursor:pointer}}
- label.btn.alt{{background:#444}} button[disabled]{{opacity:.5}}
+ label.btn,button{{flex:1;min-width:140px;text-align:center;padding:14px;border-radius:12px;border:0;
+   background:var(--cyan);color:#062028;font-weight:600;font-size:1rem;cursor:pointer;font-family:inherit}}
+ label.btn:hover,button:hover:not([disabled]){{background:#5EE6FA}}
+ label.btn.alt{{background:transparent;color:var(--text);border:1px solid var(--line)}}
+ label.btn.alt:hover{{border-color:var(--cyan)}}
+ button[disabled]{{opacity:.4;cursor:default}}
  input[type=file]{{display:none}}
- #drop{{border:2px dashed #aaa;border-radius:10px;padding:22px;text-align:center;color:#777;margin:8px 0}}
- #drop.over{{border-color:#1f6feb;background:#eef4ff}}
+ #drop{{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);margin:8px 0}}
+ #drop.over{{border-color:var(--cyan);background:rgba(31,213,242,.08);color:var(--text)}}
  #prev{{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin:10px 0}}
- #prev img{{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}}
- .opt{{margin:10px 0;font-size:.95rem}} input[type=text]{{width:100%;padding:10px;box-sizing:border-box;border-radius:8px;border:1px solid #ccc}}
- #msg{{margin-top:14px;padding:12px;border-radius:8px;display:none}}
- #msg.ok{{display:block;background:#e5f6e8}} #msg.err{{display:block;background:#fde8e8}}
-</style></head><body>
-<div class="sub">Stock'n'Roll · Foto hinzufügen</div>
+ #prev img{{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}}
+ .opt{{margin:12px 0;font-size:.95rem;color:var(--muted)}} .opt input[type=checkbox]{{accent-color:var(--cyan)}}
+ input[type=text]{{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+   background:#0F171C;color:var(--text);font:inherit}}
+ input[type=text]:focus{{outline:none;border-color:var(--cyan)}}
+ #send{{width:100%;margin-top:4px}}
+ #msg{{margin-top:14px;padding:12px 14px;border-radius:10px;display:none}}
+ #msg.ok{{display:block;background:rgba(46,230,197,.12);border:1px solid rgba(46,230,197,.45)}}
+ #msg.err{{display:block;background:rgba(255,90,90,.12);border:1px solid rgba(255,90,90,.45)}}
+ footer{{text-align:center;color:var(--muted);font-size:.75rem;margin-top:18px}}
+</style></head><body><main>
+<img class="logo" src="/assets/logo.png" alt="Stock'n'Roll">
+"""
+
+PAGE = HEAD + """<div class="card">
+<div class="sub">Foto hinzufügen</div>
 <h1>{name}</h1>
 <div class="btns">
  <label class="btn">📷 Foto aufnehmen<input id="cam" type="file" accept="image/*" capture="environment"></label>
@@ -146,6 +170,8 @@ PAGE = """<!doctype html>
 <div class="opt"><input type="text" id="comment" placeholder="Kommentar (optional)"></div>
 <button id="send" disabled>Hochladen</button>
 <div id="msg"></div>
+</div>
+<footer>Link ist einmal verwendbar und läuft automatisch ab.</footer>
 <script>
 const files=[];const prev=document.getElementById('prev'),send=document.getElementById('send');
 function add(list){{for(const f of list){{if(!f.type.startsWith('image/'))continue;if(files.length>={max_files})break;
@@ -173,18 +199,34 @@ send.onclick=async()=>{{send.disabled=true;send.textContent='Lade hoch …';cons
   if(!r.ok)throw new Error(j.fehler||r.statusText);
   m.className='ok';m.textContent='✔ '+j.meldung;send.textContent='Fertig';
  }}catch(e){{m.className='err';m.textContent='✘ '+e.message;send.disabled=false;send.textContent='Erneut versuchen';}}}};
-</script></body></html>"""
+</script></main></body></html>"""
 
 
 def _error_page(text: str, status: int) -> HTMLResponse:
-    return HTMLResponse(
-        f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
-        f"<body style='font-family:system-ui;padding:24px'><h2>Stock'n'Roll</h2><p>{html.escape(text)}</p>",
-        status_code=status,
+    body = HEAD.format(title="Hinweis") + (
+        f'<div class="card"><div class="sub">Hinweis</div><h1>{html.escape(text)}</h1></div>'
+        "</main></body></html>"
     )
+    return HTMLResponse(body, status_code=status)
+
+
+ASSET_DIR = Path(__file__).resolve().parent / "assets"
+ASSETS = {"logo.png": "image/png", "favicon.ico": "image/x-icon", "apple-touch-icon.png": "image/png"}
 
 
 def register(mcp, inv: Inventar) -> None:
+    @mcp.custom_route("/assets/{name}", methods=["GET"])
+    async def asset(request: Request):
+        name = request.path_params["name"]
+        if name not in ASSETS:
+            return Response(status_code=404)
+        return Response((ASSET_DIR / name).read_bytes(), media_type=ASSETS[name],
+                        headers={"Cache-Control": "public, max-age=86400"})
+
+    @mcp.custom_route("/favicon.ico", methods=["GET"])
+    async def favicon(_: Request):
+        return Response((ASSET_DIR / "favicon.ico").read_bytes(), media_type="image/x-icon")
+
     @mcp.custom_route("/foto/{token}", methods=["GET"])
     async def foto_page(request: Request):
         try:
@@ -195,6 +237,7 @@ def register(mcp, inv: Inventar) -> None:
         except InvenTreeError as e:
             return _error_page(str(e), 404)
         return HTMLResponse(PAGE.format(
+            title="Foto hinzufügen",
             name=html.escape(p["full_name"]),
             main_checked="" if p.get("image") else "checked",
             max_files=MAX_FILES,

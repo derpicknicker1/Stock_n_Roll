@@ -164,9 +164,15 @@ einen Hinweis auf die App.
 
 Logo (Navigation), Startbild der Anmeldeseite, Favicons und der Name
 „Stock'n'Roll“ sind bereits eingebunden (Dateien in `branding/inventree/`,
-erzeugt von `branding/tools/build_branding.py`). Die Akzentfarbe der
-Oberfläche ist eine persönliche Einstellung: oben rechts Benutzername →
-**Einstellungen → Darstellung → Primärfarbe** → *Cyan*.
+erzeugt von `branding/tools/build_branding.py`).
+
+- **Dark Mode ist Standard** (über `inventree/templates/favicon.html`). Wer im
+  Browser einmal auf hell umschaltet (Sonne/Mond-Symbol), behält das.
+- **Akzentfarbe Cyan** setzt der Seed-Befehl aus Schritt 6 für den Benutzer des
+  API-Tokens. Weitere Benutzer: oben rechts Benutzername → **Einstellungen →
+  Darstellung → Primärfarbe** → *Cyan*. Die Anmeldeseite selbst bleibt blau,
+  weil die Farbe erst nach dem Login aus dem Profil geladen wird.
+- Die Foto-Upload-Seite des MCP-Servers nutzt dasselbe Logo und Farbschema.
 
 ## 9. QR-Etiketten für Boxen
 

@@ -69,6 +69,8 @@ services:
       - ${INVENTREE_DATA_DIR}/data:/home/inventree/data
       - ./branding/inventree:/home/inventree/data/static/branding:ro
       - ./inventree/start-server.sh:/stocknroll/start-server.sh:ro
+      # eigene Icon-Teilvorlage: Stock'n'Roll-Icons + Dark Mode als Standard
+      - ./inventree/templates/favicon.html:/home/inventree/src/backend/InvenTree/templates/favicon.html:ro
     healthcheck:
       test: ['CMD-SHELL', 'invoke server-health --address "http://localhost:8000"']
       interval: 20s
