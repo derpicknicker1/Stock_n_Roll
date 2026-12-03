@@ -11,6 +11,7 @@ import asyncio
 import json
 import os
 
+import httpx
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
@@ -37,6 +38,18 @@ async def abgelehnt(c, tool, erwartet, **args):
     else:
         print(f"✘ {tool}: hätte abgelehnt werden müssen")
     fehler += 1
+
+
+def _test_png(w=8, h=8) -> bytes:
+    """Gültiges kleines PNG ohne Zusatzbibliotheken."""
+    import struct
+    import zlib
+
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + b"\xc8\x50\x20" * w for _ in range(h))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
 
 
 def pruefe(bedingung, text):
@@ -87,6 +100,19 @@ async def main():
         pruefe(r["lieferanten"][0]["lieferant"] == "Würth", "Lieferant Würth erfasst")
         await ok(c, "inventory_report", category="Elektronik")
         await ok(c, "recent_movements", limit=3)
+
+        # --- Foto-Link
+        r = await ok(c, "photo_upload_link", part="Neodym-Scheibenmagnet 6x2 mm N52")
+        png = _test_png()
+        async with httpx.AsyncClient() as h:
+            g = await h.get(r["link"])
+            pruefe(g.status_code == 200, "Upload-Seite erreichbar")
+            u = await h.post(r["link"], files=[("files", ("m.png", png, "image/png"))], data={"main": "1"})
+            pruefe(u.status_code == 200, f"Foto hochgeladen: {u.text[:80]}")
+            u2 = await h.post(r["link"], files=[("files", ("m.png", png, "image/png"))], data={"main": "1"})
+            pruefe(u2.status_code == 403, "Link nur einmal verwendbar")
+        d = await ok(c, "get_part", part="Neodym-Scheibenmagnet 6x2 mm N52")
+        pruefe(bool(d["bild"]), "Hauptbild am Teil gesetzt")
 
         # --- Rückfragen statt Raten
         await abgelehnt(c, "remove_stock", "mehreren Orten", part="Zylinderkopfschraube M5x20 A2", quantity=3)

@@ -143,6 +143,11 @@ Fach …) an. Kann jederzeit erneut ausgeführt werden, z. B. nach Erweiterung v
 
 Der Connector steht danach auch in der Claude-App auf dem Handy zur Verfügung.
 
+**Fotos:** Nach dem Anlegen eines Teils fragt Claude, ob ein Foto dazu soll, und
+schickt einen Link. Am Handy öffnet der Link Kamera/Galerie, am Rechner kann
+man Dateien auswählen oder hineinziehen. Der Link nutzt `MCP_PUBLIC_URL` und ist
+15 Minuten gültig (änderbar mit `MCP_PHOTO_LINK_MINUTES` in `.env`).
+
 ## 8. Android-App
 
 1. **InvenTree** aus dem Play Store installieren.

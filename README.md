@@ -33,6 +33,12 @@ Material per Diktat erfasst, gesucht und gebucht werden kann.
 | `create_location` | „Werkstatt/Regal 2/Box 5/Fach C“ – fehlende Ebenen werden angelegt |
 | `add_stock` / `remove_stock` / `move_stock` | Zugang, Entnahme, Umlagerung (kein negativer Bestand) |
 | `set_supplier` | Lieferant, Bestellnummer, Link |
+| `photo_upload_link` | Einmal-Link für Fotos: Handy-Kamera/Galerie oder am Rechner Datei wählen/hineinziehen |
+
+**Fotos:** Bilder aus dem Claude-Chat lassen sich technisch nicht an den Server
+übergeben. Claude fragt nach dem Anlegen eines Teils, ob ein Foto dazu soll, und
+schickt dann einen Link (ca. 15 Min. gültig, einmal verwendbar). Ein Foto im
+Chat wertet Claude trotzdem aus, um Attribute zu erkennen.
 
 Attributfilter verstehen Einheiten: `Länge >= 1.5cm` findet auch `20 mm`,
 `Widerstand <= 10 kohm` findet `4.7k`.

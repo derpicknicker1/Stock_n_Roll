@@ -419,6 +419,7 @@ class Inventar:
             "kategorie": cat["pathstring"],
             "attribute": await self.part_parameters(part["pk"]),
             "link": self._link("part", part["pk"]),
+            "foto": "noch keins – Nutzer fragen, ob er eins hinzufügen möchte (photo_upload_link)",
             **res,
         }
 

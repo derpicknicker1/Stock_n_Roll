@@ -17,6 +17,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from .inventree import InvenTreeError
+from . import photos
 from .service import Inventar
 
 log = logging.getLogger("stocknroll_mcp")
@@ -43,6 +44,15 @@ Arbeitsweise:
 6. Fehlende, aber wichtige Angaben (z. B. Kopfform, Material) höchstens einmal
    kurz nachfragen; der Nutzer darf sie auch weglassen.
 7. Fehlbuchungen korrigierst du mit der Gegenbuchung (add_stock/remove_stock).
+8. Fotos: Bilder aus dem Chat kannst du NICHT an das Inventar übertragen (auch
+   nicht als Base64). Zum Speichern immer photo_upload_link nutzen und dem
+   Nutzer den Link geben (Handy: fotografieren/Galerie, Rechner: Datei wählen
+   oder hineinziehen). Ein Foto im Chat darfst du aber auswerten, um Attribute
+   zu erkennen (Kopfform, Aufdrucke, Etiketten) – Maße nur, wenn eindeutig.
+9. Nach dem Anlegen eines neuen Teils (create_part): Hat der Nutzer nicht
+   gesagt, ob er ein Foto möchte, frage kurz "Möchtest du ein Foto dazu
+   hinzufügen?". Bei Ja: photo_upload_link aufrufen und den Link zeigen. Hat er
+   "mit Foto" gesagt, den Link direkt mitliefern; bei "ohne Foto" nicht fragen.
 """
 
 
@@ -224,7 +234,9 @@ async def create_part(
     link: str = "",
     force: Annotated[bool, Field(description="Nur true, wenn der Nutzer trotz ähnlicher Teile ausdrücklich ein neues will")] = False,
 ) -> dict:
-    """Neues Teil anlegen (ohne Bestand – danach add_stock). Prüft auf Dubletten."""
+    """Neues Teil anlegen (ohne Bestand – danach add_stock). Prüft auf Dubletten.
+    Danach den Nutzer fragen, ob er ein Foto hinzufügen möchte (falls er es nicht
+    schon gesagt hat) – siehe photo_upload_link."""
     return await inventar.create_part(
         name, category, description, attributes, units, minimum_stock, keywords, link, force
     )
@@ -257,6 +269,17 @@ async def set_supplier(
 ) -> dict:
     """Lieferant (und Bestellnummer/Link) zu einem Teil erfassen. Lieferant wird bei Bedarf angelegt."""
     return await inventar.set_supplier(part, supplier, sku, url, note)
+
+
+@tool
+async def photo_upload_link(
+    part: Annotated[str, Field(description="Teil-ID oder eindeutiger Name")],
+) -> dict:
+    """Erzeugt einen Einmal-Link (ca. 15 Min. gültig) zu einer Upload-Seite für Fotos
+    dieses Teils. Am Handy: Kamera oder Galerie; am Rechner: Datei auswählen oder
+    hineinziehen. Erstes Bild wird Hauptbild, weitere werden Anhänge.
+    Den Link dem Nutzer als anklickbaren Link anzeigen."""
+    return await photos.create_link(inventar, part)
 
 
 # ===================================================================== Bestand buchen
@@ -296,6 +319,8 @@ async def move_stock(
 
 
 # ===================================================================== HTTP
+photos.register(mcp, inventar)
+
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_: Request) -> JSONResponse:
     try:

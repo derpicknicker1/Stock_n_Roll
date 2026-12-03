@@ -120,6 +120,7 @@ services:
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
       GITHUB_ALLOWED_USERS: ${GITHUB_ALLOWED_USERS:-}
       MCP_STATE_DIR: /state
+      MCP_PHOTO_LINK_MINUTES: ${MCP_PHOTO_LINK_MINUTES:-15}
       TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${INVENTREE_DATA_DIR}/mcp:/state
