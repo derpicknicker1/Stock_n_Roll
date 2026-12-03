@@ -249,3 +249,22 @@ resize(wm, (720, round(wm.height * 720 / wm.width))).save(ASSETS / "logo.png", o
 app_icon(256, scale=0.86, radius=0.2).save(ASSETS / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
 app_icon(180, radius=0).save(ASSETS / "apple-touch-icon.png", optimize=True)
 print(f"  mcp-server/stocknroll_mcp/assets/ ({len(list(ASSETS.iterdir()))} Dateien)")
+
+
+# ------------------------------------------------------------------ GitHub Social Preview (1280x640)
+sp = Image.new("RGB", (1280, 640), BG)
+glow = Image.new("L", sp.size, 0)
+gd = ImageDraw.Draw(glow)
+for i in range(60):
+    r = 900 - i * 12
+    gd.ellipse((640 - r, -r * 0.55 - 120, 640 + r, r * 0.55 - 120), fill=int(i * 1.6))
+sp.paste(Image.new("RGB", sp.size, (14, 79, 95)), (0, 0), glow)
+lg = resize(wm, (860, round(wm.height * 860 / wm.width)))
+y = (640 - lg.height) // 2 - 50
+sp.paste(lg, ((1280 - lg.width) // 2, y), lg)
+sd = ImageDraw.Draw(sp)
+claim = "Maker-Inventar mit InvenTree  ·  per Claude diktieren, suchen, buchen"
+cf = font("Inter-Medium.otf", 34)
+sd.text(((1280 - sd.textlength(claim, font=cf)) / 2, y + lg.height + 40), claim, font=cf, fill=(147, 163, 176))
+sp.save(ROOT / "social-preview.png", optimize=True)
+print("  social-preview.png 1280x640")
