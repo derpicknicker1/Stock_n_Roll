@@ -1,0 +1,112 @@
+# Grundgerüst für das Stock'n'Roll.
+# Wird von `python -m stocknroll_mcp.seed` eingespielt. Mehrfaches Ausführen ist
+# unschädlich: Vorhandenes wird erkannt und nur Fehlendes ergänzt.
+#
+# Attribute (in InvenTree "Parameter") sind global – gleiche Namen werden in
+# mehreren Kategorien wiederverwendet (z. B. "Bauform", "Gewinde").
+# Einheiten nutzen die InvenTree-Schreibweise (pint): mm, ohm, F, V, A, W, H, Hz, g
+
+einstellungen:
+  INVENTREE_DEFAULT_CURRENCY: EUR
+  PART_COMPONENT: true
+  PART_PURCHASEABLE: true
+
+attribute:
+  # Mechanik
+  - {name: Gewinde, description: "z. B. M3, M5, 1/4\""}
+  - {name: Länge, units: mm}
+  - {name: Durchmesser, units: mm}
+  - {name: Innendurchmesser, units: mm}
+  - {name: Außendurchmesser, units: mm}
+  - {name: Breite, units: mm}
+  - {name: Höhe, units: mm}
+  - {name: Dicke, units: mm}
+  - {name: Kopfform, choices: [Zylinderkopf, Senkkopf, Linsenkopf, Flachkopf, Sechskant, Linsensenkkopf, Halbrundkopf]}
+  - {name: Antrieb, choices: [Innensechskant, Torx, Kreuzschlitz PH, Kreuzschlitz PZ, Schlitz, Außensechskant]}
+  - {name: Material, description: "z. B. Edelstahl A2, Stahl verzinkt, Messing, Nylon, PLA"}
+  - {name: Norm, description: "DIN/ISO-Norm, z. B. ISO 4762"}
+  - {name: Muttertyp, choices: [Sechskantmutter, Stoppmutter, Hutmutter, Flügelmutter, Vierkantmutter, Einpressmutter, Rampamuffe]}
+  - {name: Form, description: "z. B. Scheibe, Quader, Ring, Kugel, Topf"}
+  - {name: Magnetgüte, description: "z. B. N35, N42, N52"}
+  - {name: Haftkraft, units: kg}
+  - {name: Bezeichnung, description: "Typbezeichnung, z. B. 608ZZ, NE555, ESP32-C3"}
+  # Elektronik
+  - {name: Widerstand, units: ohm}
+  - {name: Kapazität, units: F}
+  - {name: Induktivität, units: H}
+  - {name: Spannung, units: V}
+  - {name: Strom, units: A}
+  - {name: Leistung, units: W}
+  - {name: Frequenz, units: Hz}
+  - {name: Toleranz, units: "%"}
+  - {name: Bauform, description: "Gehäuse, z. B. 0805, 1206, THT, SOT-23, DIP-8, TO-220"}
+  - {name: Kondensatortyp, choices: [Keramik, Elektrolyt, Tantal, Folie, Polymer, Superkondensator]}
+  - {name: Diodentyp, choices: [Gleichrichter, Schottky, Zener, TVS, Signal]}
+  - {name: Transistortyp, choices: [NPN, PNP, N-MOSFET, P-MOSFET, IGBT]}
+  - {name: Farbe}
+  - {name: Funktion, description: "z. B. Spannungsregler, Opamp, Temperatursensor"}
+  - {name: Schnittstelle, description: "z. B. I2C, SPI, UART, USB"}
+  - {name: Plattform, description: "z. B. ESP32, RP2040, ATmega, STM32"}
+  - {name: Polzahl}
+  - {name: Raster, units: mm}
+  - {name: Steckertyp, description: "z. B. JST-XH, Dupont, XT60, USB-C"}
+  - {name: Querschnitt, units: "mm^2"}
+  - {name: Datenblatt, description: "Link zum Datenblatt"}
+
+kategorien:
+  - pfad: Mechanik
+    beschreibung: Befestigungsmaterial und mechanische Teile
+  - pfad: Mechanik/Schrauben
+    attribute: [Gewinde, Länge, Kopfform, Antrieb, Material, Norm]
+  - pfad: Mechanik/Muttern
+    attribute: [Gewinde, Muttertyp, Material, Norm]
+  - pfad: Mechanik/Unterlegscheiben
+    attribute: [Gewinde, Innendurchmesser, Außendurchmesser, Dicke, Material]
+  - pfad: Mechanik/Gewindeeinsätze
+    beschreibung: Einschmelzmuttern (Heat-Set-Inserts), Gewindeeinsätze
+    attribute: [Gewinde, Länge, Außendurchmesser, Material]
+  - pfad: Mechanik/Abstandshalter
+    attribute: [Gewinde, Länge, Material]
+  - pfad: Mechanik/Magnete
+    attribute: [Form, Durchmesser, Länge, Breite, Höhe, Magnetgüte, Haftkraft, Material]
+  - pfad: Mechanik/Lager & Wellen
+    attribute: [Bezeichnung, Innendurchmesser, Außendurchmesser, Breite]
+  - pfad: Mechanik/Federn
+    attribute: [Außendurchmesser, Länge, Dicke, Material]
+
+  - pfad: Elektronik
+    beschreibung: Elektronische Bauteile
+  - pfad: Elektronik/Passiv
+  - pfad: Elektronik/Passiv/Widerstände
+    attribute: [Widerstand, Toleranz, Leistung, Bauform]
+  - pfad: Elektronik/Passiv/Kondensatoren
+    attribute: [Kapazität, Spannung, Kondensatortyp, Bauform]
+  - pfad: Elektronik/Passiv/Induktivitäten
+    attribute: [Induktivität, Strom, Bauform]
+  - pfad: Elektronik/Halbleiter
+  - pfad: Elektronik/Halbleiter/Dioden
+    attribute: [Bezeichnung, Diodentyp, Spannung, Strom, Bauform]
+  - pfad: Elektronik/Halbleiter/LEDs
+    attribute: [Farbe, Bauform, Spannung, Strom]
+  - pfad: Elektronik/Halbleiter/Transistoren
+    attribute: [Bezeichnung, Transistortyp, Spannung, Strom, Bauform]
+  - pfad: Elektronik/Halbleiter/ICs
+    attribute: [Bezeichnung, Funktion, Bauform, Datenblatt]
+  - pfad: Elektronik/Mikrocontroller & Boards
+    attribute: [Bezeichnung, Plattform, Schnittstelle, Datenblatt]
+  - pfad: Elektronik/Module & Sensoren
+    attribute: [Bezeichnung, Funktion, Schnittstelle, Spannung, Datenblatt]
+  - pfad: Elektronik/Stromversorgung
+    beschreibung: Netzteile, Spannungswandler, Akkus, Batterien
+    attribute: [Bezeichnung, Spannung, Strom, Leistung]
+  - pfad: Elektronik/Steckverbinder
+    attribute: [Steckertyp, Polzahl, Raster]
+  - pfad: Elektronik/Schalter & Taster
+    attribute: [Bezeichnung, Bauform, Polzahl]
+  - pfad: Elektronik/Kabel & Litzen
+    attribute: [Querschnitt, Farbe, Polzahl]
+
+  - pfad: Verbrauchsmaterial
+    beschreibung: Filament, Lötzinn, Kleber, Schrumpfschlauch …
+    attribute: [Material, Farbe, Durchmesser]
+  - pfad: Sonstiges

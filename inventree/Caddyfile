@@ -1,0 +1,28 @@
+# Caddy vor InvenTree. TLS übernimmt Cloudflare (Tunnel), daher nur HTTP.
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	encode gzip
+	request_body {
+		max_size 100MB
+	}
+
+	handle_path /static/* {
+		root * /var/www/static
+		file_server
+	}
+
+	handle_path /media/* {
+		root * /var/www/media
+		file_server
+		header Content-Disposition attachment
+		forward_auth {$INVENTREE_SERVER:"http://stocknroll-server:8000"} {
+			uri /auth/
+		}
+	}
+
+	reverse_proxy http://stocknroll-server:8000
+}

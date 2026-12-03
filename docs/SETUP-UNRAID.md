@@ -1,0 +1,172 @@
+# Einrichtung auf Unraid (7.x)
+
+Dauer: ca. 1 Stunde. Benötigt: Unraid mit Community Applications, eine Domain
+bei Cloudflare, ein GitHub-Konto.
+
+Im Folgenden steht `example.de` für deine Domain. Vorgeschlagene Subdomains:
+
+- `stocknroll.example.de` → InvenTree (Weboberfläche + Android-App)
+- `stocknroll-mcp.example.de` → MCP-Server für Claude
+
+---
+
+## 1. Vorbereitung auf Unraid
+
+1. **Apps** → Plugin **„Docker Compose Manager“** installieren.
+2. **Settings → Management Access**: SSH aktivieren (für die Einrichtung).
+3. Per SSH anmelden (Windows: Terminal / PowerShell):
+
+   ```bash
+   ssh root@UNRAID-IP
+   ```
+
+4. Repository holen (Pfad auf dem Cache-Pool, Postgres mag `/mnt/user` nicht):
+
+   ```bash
+   cd /mnt/cache/appdata
+   git clone https://github.com/derpicknicker1/Stock_n_Roll.git
+   cd stock_n_roll
+   cp .env.example .env
+   ```
+
+   > Ist das Repo privat, beim Klonen ein GitHub-Token als Passwort verwenden
+   > (GitHub → Settings → Developer settings → Personal access tokens).
+
+## 2. Cloudflare Tunnel anlegen
+
+1. Cloudflare-Dashboard → **Zero Trust → Networks → Tunnels → Create a tunnel**
+   → Typ **Cloudflared** → Name `unraid-stocknroll`.
+2. Beim Schritt „Install connector“ den **Token** kopieren (die lange
+   Zeichenkette nach `--token`). → kommt in `.env` als `CLOUDFLARE_TUNNEL_TOKEN`.
+3. **Public Hostnames** hinzufügen:
+
+   | Subdomain | Domain | Service |
+   |---|---|---|
+   | `stocknroll` | `example.de` | `HTTP` → `stocknroll-proxy:80` |
+   | `stocknroll-mcp` | `example.de` | `HTTP` → `stocknroll-mcp:8000` |
+
+   (Der cloudflared-Container läuft im selben Docker-Netz, daher die Containernamen.)
+
+## 3. GitHub-Login für Claude (OAuth-App)
+
+Damit nur **du** über Claude auf das Inventar zugreifen kannst:
+
+1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**
+   - Application name: `Stock'n'Roll MCP`
+   - Homepage URL: `https://stocknroll-mcp.example.de`
+   - Authorization callback URL: `https://stocknroll-mcp.example.de/auth/callback`
+2. **Client ID** kopieren, **Generate a new client secret** → Secret kopieren.
+
+## 4. `.env` ausfüllen
+
+```bash
+nano .env
+```
+
+Wichtige Werte:
+
+```ini
+INVENTREE_DATA_DIR=/mnt/cache/appdata/stock_n_roll/data
+INVENTREE_SITE_URL=https://stocknroll.example.de
+INVENTREE_DB_PASSWORD=<zufällig>          # z. B. Ausgabe von: openssl rand -hex 24
+INVENTREE_ADMIN_PASSWORD=<dein Passwort>
+INVENTREE_ADMIN_EMAIL=<deine Mail>
+
+MCP_PUBLIC_URL=https://stocknroll-mcp.example.de
+MCP_AUTH_MODE=github
+GITHUB_CLIENT_ID=<aus Schritt 3>
+GITHUB_CLIENT_SECRET=<aus Schritt 3>
+GITHUB_ALLOWED_USERS=<dein GitHub-Benutzername>
+
+COMPOSE_PROFILES=tunnel
+CLOUDFLARE_TUNNEL_TOKEN=<aus Schritt 2>
+```
+
+Speichern mit `Strg+O`, `Enter`, `Strg+X`.
+
+## 5. Starten
+
+```bash
+docker compose up -d --build
+```
+
+Der erste Start dauert 2–5 Minuten (Datenbank wird eingerichtet). Status:
+
+```bash
+docker compose ps
+```
+
+Alle Container sollten `running`/`healthy` sein. Lokal erreichbar unter
+`http://UNRAID-IP:8180`, von außen unter `https://stocknroll.example.de`.
+
+## 6. API-Token für den MCP-Server + Grundgerüst
+
+```bash
+docker exec -it stocknroll-mcp python -m stocknroll_mcp.token
+```
+
+Admin-Benutzer und Passwort eingeben, die ausgegebene Zeile
+`INVENTREE_API_TOKEN=…` in `.env` eintragen, dann:
+
+```bash
+docker compose up -d stocknroll-mcp
+docker exec stocknroll-mcp python -m stocknroll_mcp.seed
+```
+
+Das legt Kategorien (Schrauben, Muttern, Magnete, Widerstände, Kondensatoren,
+ICs …), passende Attribute mit Einheiten und Lagerort-Typen (Raum, Regal, Box,
+Fach …) an. Kann jederzeit erneut ausgeführt werden, z. B. nach Erweiterung von
+`mcp-server/seed/grundgeruest.yaml` (dann vorher `docker compose up -d --build stocknroll-mcp`).
+
+## 7. Claude verbinden
+
+1. claude.ai → **Einstellungen → Connectors → Custom Connector hinzufügen**
+2. Name: `Stock'n'Roll`, URL: `https://stocknroll-mcp.example.de/mcp`
+3. Verbinden → GitHub-Login → zustimmen.
+4. Im Chat den Connector aktivieren und z. B. sagen:
+   *„Lege den Lagerort Werkstatt / Regal 1 / Box 1 an und buche 50 Schrauben M3×10 Zylinderkopf Edelstahl ein.“*
+
+Der Connector steht danach auch in der Claude-App auf dem Handy zur Verfügung.
+
+## 8. Android-App
+
+1. **InvenTree** aus dem Play Store installieren.
+2. Server: `https://stocknroll.example.de`, mit deinem Benutzer anmelden.
+3. Damit: Lagerort-QR-Codes scannen (zeigt Inhalt), Bestand buchen, Fotos von
+   Teilen aufnehmen.
+
+## 9. QR-Etiketten für Boxen
+
+In der Weboberfläche einen Lagerort öffnen (oder mehrere in der Liste
+markieren) → **Drucken → Etikett drucken** → PDF. Die QR-Codes enthalten die
+InvenTree-Kennung des Lagerorts und werden von der InvenTree-App erkannt.
+
+## 10. Backup
+
+Das Plugin **„Appdata Backup“** sichert `/mnt/cache/appdata/stock_n_roll`
+mit. Zusätzlich kann InvenTree selbst sichern:
+
+```bash
+docker exec stocknroll-server invoke backup
+```
+
+## Update
+
+```bash
+cd /mnt/cache/appdata/stock_n_roll
+git pull
+docker compose pull
+docker compose up -d --build
+```
+
+## Fehlersuche
+
+```bash
+docker compose logs -f stocknroll-mcp      # MCP-Server
+docker compose logs -f stocknroll-server   # InvenTree
+curl http://localhost:8181/health         # MCP-Server ↔ InvenTree
+```
+
+- **Claude meldet „Zugriff verweigert“** → API-Token in `.env` fehlt/abgelaufen (Schritt 6).
+- **GitHub-Login klappt, aber keine Tools** → `GITHUB_ALLOWED_USERS` prüfen (Benutzername, nicht Mail).
+- **Port 8180/8181 belegt** → in `.env` `INVENTREE_HTTP_PORT` / `MCP_HTTP_PORT` ändern.

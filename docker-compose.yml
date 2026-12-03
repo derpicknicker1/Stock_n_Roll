@@ -1,0 +1,139 @@
+# Stock'n'Roll: InvenTree + MCP-Server (Claude) + Cloudflare Tunnel
+#
+# Gedacht für Unraid mit dem Plugin "Docker Compose Manager",
+# läuft aber auf jedem Docker-Host mit `docker compose up -d`.
+#
+# Konfiguration ausschließlich über die Datei `.env` (Vorlage: .env.example).
+
+name: stock-n-roll
+
+services:
+  # ---------------------------------------------------------------- Datenbank
+  stocknroll-db:
+    image: postgres:17
+    container_name: stocknroll-db
+    environment:
+      - PGDATA=/var/lib/postgresql/data/pgdb
+      - POSTGRES_USER=${INVENTREE_DB_USER:?INVENTREE_DB_USER fehlt in .env}
+      - POSTGRES_PASSWORD=${INVENTREE_DB_PASSWORD:?INVENTREE_DB_PASSWORD fehlt in .env}
+      - POSTGRES_DB=${INVENTREE_DB_NAME:-inventree}
+    volumes:
+      - ${INVENTREE_DATA_DIR:?INVENTREE_DATA_DIR fehlt in .env}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- Cache
+  stocknroll-cache:
+    image: redis:7-alpine
+    container_name: stocknroll-cache
+    command: redis-server --save "" --appendonly no
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- InvenTree
+  stocknroll-server:
+    image: inventree/inventree:${INVENTREE_TAG:-stable}
+    container_name: stocknroll-server
+    depends_on:
+      stocknroll-db:
+        condition: service_healthy
+      stocknroll-cache:
+        condition: service_healthy
+    env_file: inventree/inventree.env
+    environment: &inventree-env
+      INVENTREE_SITE_URL: ${INVENTREE_SITE_URL:?INVENTREE_SITE_URL fehlt in .env}
+      INVENTREE_SERVER: http://stocknroll-server:8000
+      INVENTREE_DB_NAME: ${INVENTREE_DB_NAME:-inventree}
+      INVENTREE_DB_USER: ${INVENTREE_DB_USER}
+      INVENTREE_DB_PASSWORD: ${INVENTREE_DB_PASSWORD}
+      INVENTREE_ADMIN_USER: ${INVENTREE_ADMIN_USER:-admin}
+      INVENTREE_ADMIN_PASSWORD: ${INVENTREE_ADMIN_PASSWORD:?INVENTREE_ADMIN_PASSWORD fehlt in .env}
+      INVENTREE_ADMIN_EMAIL: ${INVENTREE_ADMIN_EMAIL:-admin@example.com}
+      INVENTREE_TIMEZONE: ${TZ:-Europe/Berlin}
+    volumes:
+      - ${INVENTREE_DATA_DIR}/data:/home/inventree/data
+    healthcheck:
+      test: ['CMD-SHELL', 'invoke server-health --address "http://localhost:8000"']
+      interval: 20s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+    restart: unless-stopped
+
+  stocknroll-worker:
+    image: inventree/inventree:${INVENTREE_TAG:-stable}
+    container_name: stocknroll-worker
+    command: invoke worker
+    depends_on:
+      stocknroll-server:
+        condition: service_healthy
+    env_file: inventree/inventree.env
+    environment: *inventree-env
+    volumes:
+      - ${INVENTREE_DATA_DIR}/data:/home/inventree/data
+    restart: unless-stopped
+
+  # Webserver vor InvenTree (liefert Fotos/Static-Dateien aus).
+  # Port 80/443 belegt auf Unraid die WebGUI, daher Standard 8180.
+  stocknroll-proxy:
+    image: caddy:alpine
+    container_name: stocknroll-proxy
+    depends_on:
+      stocknroll-server:
+        condition: service_healthy
+    ports:
+      - ${INVENTREE_HTTP_PORT:-8180}:80
+    volumes:
+      - ./inventree/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${INVENTREE_DATA_DIR}/data/static:/var/www/static:ro
+      - ${INVENTREE_DATA_DIR}/data/media:/var/www/media:ro
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- Claude-Anbindung
+  stocknroll-mcp:
+    # Fertiges Image aus GitHub (siehe .github/workflows) oder lokal bauen:
+    # MCP_IMAGE leer lassen + `docker compose build stocknroll-mcp`
+    image: ${MCP_IMAGE:-stocknroll-mcp:local}
+    build: ./mcp-server
+    container_name: stocknroll-mcp
+    depends_on:
+      stocknroll-server:
+        condition: service_healthy
+    environment:
+      INVENTREE_URL: http://stocknroll-server:8000
+      INVENTREE_PUBLIC_URL: ${INVENTREE_SITE_URL}
+      INVENTREE_API_TOKEN: ${INVENTREE_API_TOKEN:-}
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-}
+      MCP_AUTH_MODE: ${MCP_AUTH_MODE:-github}
+      MCP_SECRET_PATH: ${MCP_SECRET_PATH:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GITHUB_ALLOWED_USERS: ${GITHUB_ALLOWED_USERS:-}
+      MCP_STATE_DIR: /state
+      TZ: ${TZ:-Europe/Berlin}
+    volumes:
+      - ${INVENTREE_DATA_DIR}/mcp:/state
+    ports:
+      - ${MCP_HTTP_PORT:-8181}:8000
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------- Zugang von außen
+  # Nur aktiv mit `--profile tunnel` bzw. COMPOSE_PROFILES=tunnel in .env
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: stocknroll-cloudflared
+    profiles: ['tunnel']
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    restart: unless-stopped
