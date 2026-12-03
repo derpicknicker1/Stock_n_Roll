@@ -1,7 +1,12 @@
-# Caddy vor InvenTree. TLS übernimmt Cloudflare (Tunnel), daher nur HTTP.
+# Caddy vor InvenTree. TLS übernimmt der vorgeschaltete Dienst (Cloudflare Tunnel,
+# nginx, Traefik …), daher nur HTTP. Dessen X-Forwarded-*-Header (https, Hostname)
+# werden aus privaten Netzen übernommen und an InvenTree weitergereicht.
 {
 	auto_https off
 	admin off
+	servers {
+		trusted_proxies static private_ranges
+	}
 }
 
 :80 {

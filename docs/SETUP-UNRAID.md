@@ -24,7 +24,7 @@ Im Folgenden steht `example.de` für deine Domain. Vorgeschlagene Subdomains:
 
    ```bash
    cd /mnt/cache/appdata
-   git clone https://github.com/derpicknicker1/Stock_n_Roll.git
+   git clone https://github.com/derpicknicker1/Stock_n_Roll.git stock_n_roll
    cd stock_n_roll
    cp .env.example .env
    ```

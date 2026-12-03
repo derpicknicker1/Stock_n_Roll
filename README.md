@@ -9,15 +9,25 @@ Inventarisierung von Bastelmaterial (Schrauben, Magnete, Elektronik …) mit
 [InvenTree](https://inventree.org) – plus Anbindung an **Claude** per MCP, damit
 Material per Diktat erfasst, gesucht und gebucht werden kann.
 
+<p align="center">
+  <img src="docs/bilder/inventree-anmeldung.png" alt="Anmeldung" width="49%">
+  <img src="docs/bilder/inventree-teile.png" alt="Teileliste" width="49%">
+</p>
+<p align="center">
+  <img src="docs/bilder/foto-upload-rechner.png" alt="Foto-Upload am Rechner" width="73%">
+  <img src="docs/bilder/foto-upload-handy.png" alt="Foto-Upload am Handy" width="24%">
+</p>
+<p align="center"><sub>InvenTree im Stock'n'Roll-Design (Dark Mode) · Foto-Upload-Seite am Rechner und am Handy</sub></p>
+
 ```
  Handy (InvenTree-App)   Browser            Claude (Web/App)
   QR-Scan, Fotos          Verwaltung         "40 Schrauben M5x20 in Box 3"
         │                    │                    │
         └──── https://stocknroll.<domain> ──┐       │ https://stocknroll-mcp.<domain>/mcp
                                           │       │ (Login per GitHub)
-                         Cloudflare Tunnel → UNRAID-IP:8180 / :8181
+                  Cloudflare Tunnel / Reverse-Proxy → SERVER:8180 / :8181
                                           │       │
-   Unraid ┌───────────────────────────────▼───────▼──────────────┐
+   Server ┌───────────────────────────────▼───────▼──────────────┐
           │ stocknroll-proxy (Caddy) ─► stocknroll-server ◄─ stocknroll-mcp │
           │ stocknroll-worker · stocknroll-db (Postgres) · stocknroll-cache │
           └──────────────────────────────────────────────────────┘
@@ -58,10 +68,13 @@ Attributfilter verstehen Einheiten: `Länge >= 1.5cm` findet auch `20 mm`,
 | `mcp-server/` | MCP-Server (Python, FastMCP) |
 | `mcp-server/seed/grundgeruest.yaml` | Kategorien & Attribute für typisches Maker-Material – erweiterbar |
 | `docs/SETUP-UNRAID.md` | **Schritt-für-Schritt-Einrichtung auf Unraid** |
+| `docs/SETUP-DOCKER.md` | Einrichtung auf jedem anderen Docker-Server (Linux, VPS, Pi, NAS) |
 
 ## Einrichtung
 
-→ [docs/SETUP-UNRAID.md](docs/SETUP-UNRAID.md)
+- **Unraid** → [docs/SETUP-UNRAID.md](docs/SETUP-UNRAID.md)
+- **Jeder andere Server mit Docker** (Debian/Ubuntu, VPS, Raspberry Pi,
+  Synology …) → [docs/SETUP-DOCKER.md](docs/SETUP-DOCKER.md)
 
 ## Entwicklung / Test
 
