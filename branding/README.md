@@ -1,27 +1,30 @@
 # Stock'n'Roll – Logo & Icons
 
-Alle Grafiken sind als **Vektor (SVG)** nachgebaut und als **PNG mit
-Transparenz** exportiert. Farben: Cyan `#22D3EE`, Hell-Cyan `#5EEBFF`,
-Türkis `#2EE6C5`, Dunkel `#171C20`. Schrift: Inter Bold / Medium (als Pfade
-eingebettet – keine Schriftinstallation nötig).
+Grundlage sind die beiden Original-Bildzeichen in `quelle/` (transparente PNGs,
+unverändert übernommen). Daraus erzeugt `tools/build_branding.py` alle
+Varianten: zugeschnitten, skaliert (mit vormultipliziertem Alpha, keine Säume)
+und mit Schriftzug (Inter Bold / Medium) kombiniert. Kein Vektor-Nachbau.
 
-| Datei | Verwendung |
+Farben: Cyan `#1FD5F2` (aus dem Logo entnommen), Icon-Hintergrund `#11181E`.
+
+| Datei (`png/`) | Verwendung |
 |---|---|
-| `svg/logo-dark.svg`, `png/logo-dark.png` | Logo quer, für **dunkle** Hintergründe (Leuchteffekt) |
-| `svg/logo-light.svg`, `png/logo-light.png` | Logo quer, für **helle** Hintergründe |
-| `svg/logo-black.svg` / `logo-white.svg` | einfarbig (Druck, Etiketten, Gravur) |
-| `svg/mark-neon.svg` | Bildzeichen mit Leuchteffekt (dunkle Hintergründe) |
-| `svg/mark-flat.svg` | Bildzeichen ohne Leuchten (helle Hintergründe) |
-| `svg/mark-black.svg` / `mark-white.svg` | Bildzeichen einfarbig |
-| `png/app-icon-1024/512/192.png` | App-Icon (abgerundet) |
-| `png/app-icon-maskable-512/192.png` | Android „maskable“ Icon (vollflächig, mit Schutzrand) |
-| `png/apple-touch-icon.png` | iOS-Homescreen (180 px) |
-| `favicon.ico`, `svg/favicon.svg`, `png/favicon-*.png` | Favicon (vereinfacht: Karton + Barcode, kräftige Linien) |
-| `original-freigestellt/` | die ursprünglichen Entwürfe, freigestellt (nur wo sauber möglich) |
+| `logo-dunkler-hintergrund(.png / -800.png)` | Logo quer, weiße Schrift – für dunkle Flächen |
+| `logo-heller-hintergrund(…)` | Logo quer, dunkle Schrift – für helle Flächen |
+| `logo-schwarz(…)` / `logo-weiss(…)` | einfarbig (Druck, Etiketten, Gravur) |
+| `mark-farbig.png`, `mark-schwarz.png`, `mark-weiss.png` | Bildzeichen allein (+ `-256`-Varianten) |
+| `app-icon-1024/512/192.png` | App-Icon, abgerundet |
+| `app-icon-maskable-512/192.png` | Android „maskable“ (vollflächig, Motiv im Schutzbereich) |
+| `apple-touch-icon.png` | iOS-Homescreen (180 px, iOS rundet selbst ab) |
+| `app-icon-monochrom-1024.png` | App-Icon mit weißem Strich-Logo |
+| `favicon-16…256.png`, `../favicon.ico` | Favicon mit dunklem Grund (bei 16 px noch erkennbar) |
+| `favicon-transparent-32/64/256.png` | Favicon ohne Hintergrund |
 
-Die PNG-Größen lassen sich jederzeit neu erzeugen:
+Alle PNGs haben echte Transparenz (außer App-Icon-Flächen, die bewusst gefüllt sind).
+
+Neu erzeugen, z. B. nach Austausch der Originale in `quelle/`:
 
 ```bash
-python branding/tools/generate_svgs.py          # SVGs neu bauen (fonttools nötig)
-node branding/tools/export_png.js jobs.json     # SVG -> PNG (Playwright)
+pip install pillow
+python branding/tools/build_branding.py
 ```

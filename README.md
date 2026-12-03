@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="branding/png/logo-dark-800.png">
-    <img alt="Stock'n'Roll" src="branding/png/logo-light-800.png" width="520">
+    <source media="(prefers-color-scheme: dark)" srcset="branding/png/logo-dunkler-hintergrund-800.png">
+    <img alt="Stock'n'Roll" src="branding/png/logo-heller-hintergrund-800.png" width="520">
   </picture>
 </p>
 
