@@ -32,20 +32,34 @@ Im Folgenden steht `example.de` für deine Domain. Vorgeschlagene Subdomains:
    > Ist das Repo privat, beim Klonen ein GitHub-Token als Passwort verwenden
    > (GitHub → Settings → Developer settings → Personal access tokens).
 
-## 2. Cloudflare Tunnel anlegen
+## 2. Cloudflare Tunnel: Subdomains eintragen
 
-1. Cloudflare-Dashboard → **Zero Trust → Networks → Tunnels → Create a tunnel**
-   → Typ **Cloudflared** → Name `unraid-stocknroll`.
-2. Beim Schritt „Install connector“ den **Token** kopieren (die lange
-   Zeichenkette nach `--token`). → kommt in `.env` als `CLOUDFLARE_TUNNEL_TOKEN`.
-3. **Public Hostnames** hinzufügen:
+### Variante A – vorhandener Tunnel (Standard)
 
-   | Subdomain | Domain | Service |
-   |---|---|---|
-   | `stocknroll` | `example.de` | `HTTP` → `stocknroll-proxy:80` |
-   | `stocknroll-mcp` | `example.de` | `HTTP` → `stocknroll-mcp:8000` |
+Läuft auf Unraid schon ein cloudflared-Container, dort einfach zwei
+**Public Hostnames** ergänzen (Cloudflare-Dashboard → **Zero Trust → Networks →
+Tunnels → dein Tunnel → Public Hostname → Add**):
 
-   (Der cloudflared-Container läuft im selben Docker-Netz, daher die Containernamen.)
+| Subdomain | Domain | Service |
+|---|---|---|
+| `stocknroll` | `example.de` | `HTTP` → `UNRAID-IP:8180` |
+| `stocknroll-mcp` | `example.de` | `HTTP` → `UNRAID-IP:8181` |
+
+`UNRAID-IP` = lokale IP des Servers, z. B. `192.168.178.10`. In der `.env`
+bleiben `COMPOSE_PROFILES` und `CLOUDFLARE_TUNNEL_TOKEN` leer.
+
+> Hängt dein cloudflared-Container im Netzwerk `stock-n-roll_default`, gehen
+> auch die Containernamen (`stocknroll-proxy:80`, `stocknroll-mcp:8000`) – nötig
+> ist das nicht.
+
+### Variante B – eigener Tunnel-Container in diesem Stack
+
+1. **Create a tunnel** → Typ **Cloudflared** → Name `unraid-stocknroll`.
+2. Beim Schritt „Install connector“ den **Token** kopieren (Zeichenkette nach
+   `--token`).
+3. Public Hostnames: `stocknroll` → `HTTP` `stocknroll-proxy:80`,
+   `stocknroll-mcp` → `HTTP` `stocknroll-mcp:8000`.
+4. In `.env`: `COMPOSE_PROFILES=tunnel` und `CLOUDFLARE_TUNNEL_TOKEN=<Token>`.
 
 ## 3. GitHub-Login für Claude (OAuth-App)
 
@@ -78,8 +92,9 @@ GITHUB_CLIENT_ID=<aus Schritt 3>
 GITHUB_CLIENT_SECRET=<aus Schritt 3>
 GITHUB_ALLOWED_USERS=<dein GitHub-Benutzername>
 
-COMPOSE_PROFILES=tunnel
-CLOUDFLARE_TUNNEL_TOKEN=<aus Schritt 2>
+# nur bei Variante B (eigener Tunnel):
+# COMPOSE_PROFILES=tunnel
+# CLOUDFLARE_TUNNEL_TOKEN=<aus Schritt 2>
 ```
 
 Speichern mit `Strg+O`, `Enter`, `Strg+X`.

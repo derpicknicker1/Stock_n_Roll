@@ -10,7 +10,7 @@ Material per Diktat erfasst, gesucht und gebucht werden kann.
         │                    │                    │
         └──── https://stocknroll.<domain> ──┐       │ https://stocknroll-mcp.<domain>/mcp
                                           │       │ (Login per GitHub)
-                         Cloudflare Tunnel (keine Portfreigabe nötig)
+                         Cloudflare Tunnel → UNRAID-IP:8180 / :8181
                                           │       │
    Unraid ┌───────────────────────────────▼───────▼──────────────┐
           │ stocknroll-proxy (Caddy) ─► stocknroll-server ◄─ stocknroll-mcp │
@@ -41,7 +41,7 @@ Attributfilter verstehen Einheiten: `Länge >= 1.5cm` findet auch `20 mm`,
 
 | Pfad | Inhalt |
 |---|---|
-| `docker-compose.yml` | kompletter Stack (InvenTree, MCP-Server, Cloudflare Tunnel) |
+| `docker-compose.yml` | kompletter Stack (InvenTree, MCP-Server, optional eigener Cloudflare Tunnel) |
 | `.env.example` | Vorlage für die Konfiguration → als `.env` kopieren |
 | `inventree/` | Caddy- und InvenTree-Einstellungen |
 | `mcp-server/` | MCP-Server (Python, FastMCP) |
