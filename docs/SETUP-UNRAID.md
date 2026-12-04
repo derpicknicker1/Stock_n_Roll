@@ -82,6 +82,8 @@ Wichtige Werte:
 ```ini
 INVENTREE_DATA_DIR=/mnt/cache/appdata/stock_n_roll/data
 INVENTREE_SITE_URL=https://stocknroll.example.de
+# optional, falls die Oberfläche zusätzlich unter der LAN-Adresse erreichbar sein soll:
+# INVENTREE_TRUSTED_ORIGINS=https://stocknroll.example.de,http://UNRAID-IP:8180
 INVENTREE_DB_PASSWORD=<zufällig>          # z. B. Ausgabe von: openssl rand -hex 24
 INVENTREE_ADMIN_PASSWORD=<dein Passwort>
 INVENTREE_ADMIN_EMAIL=<deine Mail>
@@ -98,6 +100,13 @@ GITHUB_ALLOWED_USERS=<dein GitHub-Benutzername>
 ```
 
 Speichern mit `Strg+O`, `Enter`, `Strg+X`.
+
+> **Hinweis:** `INVENTREE_SITE_URL` muss die Adresse sein, unter der du
+> InvenTree im Browser öffnest. Bei jeder anderen Adresse (z. B. der
+> LAN-Adresse statt der Tunnel-Adresse) erscheint „INVE-E7 … does not match the
+> SITE_URL“. Mit `INVENTREE_TRUSTED_ORIGINS` (kommagetrennt, mit `http://` bzw.
+> `https://`) lassen sich weitere Adressen erlauben. Die SITE_URL gilt immer
+> mit.
 
 ## 5. Starten
 

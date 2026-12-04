@@ -40,6 +40,8 @@ Gegenüber der Vorlage ändern:
 ```ini
 INVENTREE_DATA_DIR=/opt/stock_n_roll/data      # Daten (Datenbank, Fotos, Token)
 INVENTREE_SITE_URL=https://stocknroll.example.de
+# optional: weitere erlaubte Adressen, z. B. zusätzlich die LAN-Adresse
+# INVENTREE_TRUSTED_ORIGINS=https://stocknroll.example.de,http://SERVER-IP:8180
 INVENTREE_DB_PASSWORD=<zufällig>                # openssl rand -hex 24
 INVENTREE_ADMIN_PASSWORD=<dein Passwort>
 INVENTREE_ADMIN_EMAIL=<deine Mail>
@@ -52,6 +54,10 @@ Postgres verträgt das nicht).
 
 `INVENTREE_SITE_URL` muss **genau** die Adresse sein, unter der du InvenTree
 im Browser öffnest (inkl. `https://`), sonst schlägt die Anmeldung fehl.
+Soll die Oberfläche unter mehreren Adressen erreichbar sein (z. B. Tunnel und
+LAN), trage die weiteren in `INVENTREE_TRUSTED_ORIGINS` ein (kommagetrennt, mit
+Schema). Ohne diese Einstellung zeigt InvenTree bei abweichender Adresse den
+Fehler „INVE-E7 … does not match the SITE_URL“.
 
 ## 3. Erreichbarkeit von außen wählen
 
@@ -208,6 +214,8 @@ docker compose up -d
 - **Anmeldung schlägt fehl / „CSRF“-Fehler** → `INVENTREE_SITE_URL` entspricht
   nicht der Adresse im Browser, oder der Reverse-Proxy setzt
   `X-Forwarded-Proto` nicht.
+- **„INVE-E7 … does not match the SITE_URL“** → Die aufgerufene Adresse ist
+  weder `INVENTREE_SITE_URL` noch in `INVENTREE_TRUSTED_ORIGINS` eingetragen.
 - **Fotos > 1 MB lassen sich nicht hochladen** → `client_max_body_size` im
   eigenen nginx zu klein.
 - **Claude verbindet nicht** → `curl https://stocknroll-mcp.example.de/health`

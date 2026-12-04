@@ -54,6 +54,8 @@ services:
     command: ['sh', '/stocknroll/start-server.sh']
     environment: &inventree-env
       INVENTREE_SITE_URL: ${INVENTREE_SITE_URL:?INVENTREE_SITE_URL fehlt in .env}
+      # Weitere Adressen, unter denen die Oberfläche erreichbar sein darf (kommagetrennt)
+      INVENTREE_TRUSTED_ORIGINS: ${INVENTREE_TRUSTED_ORIGINS:-${INVENTREE_SITE_URL}}
       INVENTREE_SERVER: http://stocknroll-server:8000
       INVENTREE_DB_NAME: ${INVENTREE_DB_NAME:-inventree}
       INVENTREE_DB_USER: ${INVENTREE_DB_USER}
