@@ -44,7 +44,7 @@ inventree/
                             /media mit forward_auth /auth/
   start-server.sh           sammelt Static-Dateien einmal je INVENTREE_COMMIT_HASH ein
                             (invoke static --no-clear!), dann exec gunicorn
-  templates/favicon.html    überschreibt InvenTrees Template: eigene Icons + Dark Mode als Standard
+  templates/favicon.html    überschreibt InvenTrees Template: eigene Icons + Dark Mode als Standard + CSS gegen reines Blau
 mcp-server/
   Dockerfile                python:3.13-slim, WORKDIR /app, FASTMCP_HOME=/state/fastmcp
   requirements.txt          fastmcp==4.2.6, httpx, pyyaml, uvicorn, python-multipart
@@ -151,6 +151,15 @@ Einmal-Link:
     `{"theme": {...primaryColor: cyan}}`, aber nur für den Token-Benutzer.
     Die Anmeldeseite bleibt blau, weil InvenTree die Farbe erst nach dem
     Login lädt.
+  - **Reines Blau überschreiben:** Manche InvenTree-Icons tragen `stroke="blue"`
+    bzw. `fill="blue"` als SVG-Attribut (z. B. das Hierarchie-Icon neben der
+    Kategorie), Links ohne eigene Farbe erscheinen im Browser-Blau. Beides ist
+    auf dunklem Grund kaum lesbar. `favicon.html` enthält dafür ein `<style>`:
+    `[stroke="blue"]`/`[fill="blue"]` werden Cyan, `:where(a:link, a:visited)`
+    nimmt die Akzentfarbe (Spezifität 0, damit Mantines eigene Link-Farben
+    bleiben). CSS schlägt Präsentationsattribute. Nach Änderungen den Server
+    neu starten (`docker compose restart stocknroll-server`), im Browser
+    `Strg+F5`.
 - Die InvenTree-Weboberfläche ist auf Handys gesperrt („Mobile viewport“), dort
   die App verwenden.
 
@@ -209,9 +218,6 @@ Stolpersteine der Cloud-Testumgebung (nicht auf dem Server des Nutzers):
   GitHub-OAuth, Foto-Link von außen).
 - Die Akzentfarbe gilt nur für den Token-Benutzer. Weitere Benutzer stellen sie
   selbst ein (Doku vorhanden).
-- Den About-Bereich auf GitHub (Beschreibung, Topics, Social Preview) muss der
-  Nutzer selbst setzen, weil der Session-Proxy Einstellungen sperrt. Texte
-  stehen im Verlauf, das Bild in `branding/social-preview.png`.
 - Mögliche Erweiterungen: Etikettenvorlage mit Logo für QR-Codes,
   Bestellvorschläge aus `low_stock`, Lieferanten-Import (z. B. Reichelt/LCSC),
   automatische Backups.
